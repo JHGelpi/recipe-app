@@ -4,7 +4,7 @@ name: recipe-app
 
 services:
   db:
-    image: postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     restart: unless-stopped
     command: ['postgres', '-c', 'wal_level=logical']
     environment:
@@ -30,7 +30,7 @@ services:
       retries: 60
 
   auth:
-    image: supabase/gotrue:v2.198.0@sha256:ba8c0c82c574756c835c696df2a2c698020cc408a42034013d3712e34de7964d
+    image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
     restart: unless-stopped
     depends_on:
       db:
@@ -244,7 +244,7 @@ services:
       - backups:/backups
 
   mail:
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     profiles: [dev]
     restart: unless-stopped
     ports:
