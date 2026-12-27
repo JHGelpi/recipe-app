@@ -57,6 +57,11 @@ test('photographed pages become a recipe with its originals and a dish photo (FR
   await expect(page.getByRole('heading', { name: 'Photo Fixture Bread', level: 1 })).toBeVisible();
   await expect(shown(page, 'Dish photo')).toBeVisible();
   await expect(page.getByText('From photos · 2 pages')).toBeVisible();
+  // FR-50: the originals are still in the photo library; say so until dismissed.
+  const reminder = page.getByText(/you can delete them in your Photos app/);
+  await expect(reminder).toBeVisible();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(reminder).toHaveCount(0);
   await page.getByRole('link', { name: 'Page 2' }).click();
   await expect(shown(page, 'Photo')).toBeVisible();
   await page.goBack();

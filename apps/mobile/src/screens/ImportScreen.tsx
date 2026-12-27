@@ -16,9 +16,11 @@ import { formatUsd, importView, retryMessage } from '../imports/status';
 import { pickPhotos } from '../photos/pick';
 import { findLocalDuplicates } from '../recipes/duplicates';
 import { PhotoReadError, preparePhoto } from '../photos/prepare';
+import { photosPicked } from '../photos/cleanupReminder';
 import { photoSaver } from '../photos/queue';
 import type { PhotoFile } from '../photos/repository';
 import { canWrite, type Claims } from '../session/claims';
+import { settingsStorage } from '../settings/start';
 import { colors, radius, space } from '../theme';
 import { Banner, Button, Card, IconButton, PillTabs, Screen, Text, TextField } from '../ui';
 
@@ -103,7 +105,8 @@ export function ImportScreen({ claims }: { claims: Claims }) {
       setBusy(true);
       setError(null);
       try {
-        await createPhotoImport(db, photoSaver(db), claims, pages);
+        const importId = await createPhotoImport(db, photoSaver(db), claims, pages);
+        photosPicked(settingsStorage(), importId);
         pages.forEach((page) => URL.revokeObjectURL(page.preview));
         setPages([]);
         setNotice(

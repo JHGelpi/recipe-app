@@ -10,6 +10,7 @@ import { FavoriteButton } from '../components/FavoriteButton';
 import { IngredientList } from '../components/IngredientList';
 import { NutritionCard } from '../components/NutritionCard';
 import { OriginalPhotos } from '../components/OriginalPhotos';
+import { PhotoCleanupReminder } from '../components/PhotoCleanupReminder';
 import { RatingBadge, RatingPicker } from '../components/Rating';
 import { ServingsBar } from '../components/ServingsBar';
 import { SharePanel } from '../components/ShareMenu';
@@ -93,6 +94,9 @@ export function RecipeScreen({ claims, id }: { claims: Claims; id: string }) {
             <RatingPicker claims={claims} recipeId={recipe.id} mine={mine} summary={ratings} />
           ) : null}
           {saved ? <Banner>Saved to your recipes</Banner> : null}
+          {!recipe.deleted_at ? (
+            <PhotoCleanupReminder key={recipe.id} recipeId={recipe.id} />
+          ) : null}
           {recipe.deleted_at ? (
             <Banner
               tone="tag"

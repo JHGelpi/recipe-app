@@ -12,12 +12,14 @@ import { useImport, usePages } from '../imports/hooks';
 import { dismissImport, saveImportedRecipe, sourceOf } from '../imports/repository';
 import { dishPhotoChoice, draftRecord, flaggedFields } from '../imports/review';
 import { useImportedPhoto } from '../imports/useImportedPhoto';
+import { importSaved } from '../photos/cleanupReminder';
 import { photoSaver } from '../photos/queue';
 import { setDishPhoto } from '../photos/repository';
 import { findLocalDuplicates } from '../recipes/duplicates';
 import { clearFilter } from '../recipes/listFilter';
 import { formFromRecipe } from '../recipes/form';
 import { canWrite, type Claims } from '../session/claims';
+import { settingsStorage } from '../settings/start';
 import { colors, radius, space } from '../theme';
 import { Banner, Button, Icon, Screen, Text } from '../ui';
 
@@ -181,6 +183,7 @@ export function ReviewImportScreen({ claims, id }: { claims: Claims; id: string 
                 (error: unknown) => console.warn('Dish photo not saved', error),
               );
             }
+            importSaved(settingsStorage(), record.id, recipeId);
             clearFilter();
             router.replace(`/recipe/${recipeId}`);
           } catch (error) {
