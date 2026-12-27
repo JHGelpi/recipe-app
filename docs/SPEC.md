@@ -83,6 +83,7 @@ Priority: **M** = must for v1, **S** = should, **C** = could. Items marked *(pro
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-7 | Import from photo (camera or library), multiple pages per recipe *(built in 4b: up to 8 pages)*. A photo of the finished dish on a page is cut out as the dish photo (#116) | M |
+| FR-50 | After a photo import is saved, the device that chose the photos is told Dishkept has its own copy and the originals can be deleted; it can turn the reminder off. A web app can't delete from the photo library; deleting for the person waits for the native apps (#151) *(built)* | S |
 | FR-8 | Import from URL via paste; via OS share sheet on native builds only (ADR-0007). The page's recipe picture (JSON-LD `image`, else `og:image`) becomes the dish photo (#116) | M |
 | FR-9 | Import from pasted text (incl. social media comments) | M |
 | FR-10 | AI parses: title, ingredients (qty / unit / item / prep note), steps, servings, prep & cook time, suggested tags | M |
