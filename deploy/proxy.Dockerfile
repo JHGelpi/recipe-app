@@ -16,7 +16,7 @@ COPY apps/mobile apps/mobile
 ENV METRO_MAX_WORKERS=2
 RUN EXPO_PUBLIC_BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M')" pnpm --filter mobile run build:web
 
-FROM caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+FROM caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/email-templates /srv/email-templates
 COPY --from=web /repo/apps/mobile/dist /srv/web
