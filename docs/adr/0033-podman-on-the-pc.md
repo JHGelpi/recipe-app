@@ -29,6 +29,7 @@ The compose files use `!reset` and `!override`, which podman-compose doesn't sup
 
 ## Consequences
 
+- `prod:*` refuses on the PC (Windows or WSL) unless the engine is Podman, so another distro can't deploy over the old Docker volumes. The rollback to Docker needs `DISHKEPT_ALLOW_DOCKER=1`. A Linux host that isn't WSL (the VM) isn't checked.
 - Production no longer needs Docker Desktop. Its old `dishkept_*` volumes stay as a rollback (`prod:stop` on Podman, `prod:start` on Docker) until Podman has a few weeks of good backups and a monthly drill.
 - Run `ansible-playbook site.yml -l pc` from inside `Ubuntu-24.04`: the `pc` host is the local machine. The `serve` role now checks the Podman restart setup and the scheduled task instead of Docker Desktop's AutoStart.
 - The scheduled task's at-startup run (S4U, nobody signed in) hasn't been shown to work. Until someone signs in after a reboot, the site may be down, as it was with Docker Desktop.

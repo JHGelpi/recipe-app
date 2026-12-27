@@ -109,7 +109,7 @@ The drill asks for the path to a file holding your secret key. See "Restore" for
 
 ### 8. Keep the PC serving
 
-Production runs on rootless Podman in the WSL distro `Ubuntu-24.04` (ADR-0033). Run `prod:*` and `ansible-playbook site.yml -l pc` there, with `corepack pnpm`.
+Production runs on rootless Podman in the WSL distro `Ubuntu-24.04` (ADR-0033). Run `prod:*` and `ansible-playbook site.yml -l pc` there, with `corepack pnpm`. `prod:*` refuses elsewhere on the PC ("Not here"); to roll back to Docker on purpose, set `DISHKEPT_ALLOW_DOCKER=1`.
 
 - **The distro:** run `scripts/podman/setup-host.sh` from the dev checkout inside `Ubuntu-24.04`. The first run changes `/etc/wsl.conf` and stops; run `wsl --terminate Ubuntu-24.04` in PowerShell, then run the script again. Ansible warns if the restart setup is missing.
 - **Start at boot:** in Task Scheduler, create a task **Dishkept Podman** that runs `wsl.exe` with arguments `-d Ubuntu-24.04 --exec sleep infinity`, with triggers **At startup** and **At log on**. Ansible warns if it's missing.

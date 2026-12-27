@@ -8,6 +8,7 @@ import {
   releaseNotesWarning,
   DRILL_PROFILES,
   drillCounts,
+  engineBlockers,
   newSigningKeys,
   checkoutBlockers,
   deploySequence,
@@ -301,5 +302,35 @@ describe('withAlertAddress (a no-reply sender)', () => {
   it('sends backup alerts to the owner, not to the sender', () => {
     const values = { SMTP_FROM: 'noreply@geltech.dev', OWNER_EMAIL: 'me@example.com' };
     expect(withAlertAddress(values)).toEqual({ ...values, BACKUP_ALERT_TO: 'me@example.com' });
+  });
+});
+
+describe('engineBlockers (ADR-0033)', () => {
+  const podman = 'Podman Engine;Conmon;OCI Runtime (crun);Engine;';
+  const docker = 'Engine;containerd;runc;docker-init;';
+  const wsl = '6.18.33.2-microsoft-standard-WSL2';
+  const at = (components, over = {}) =>
+    engineBlockers({ platform: 'linux', kernel: wsl, components, allowDocker: false, ...over });
+
+  it('passes on the PC only when the engine is Podman', () => {
+    expect(at(podman)).toEqual([]);
+    expect(at(docker)).not.toEqual([]);
+  });
+
+  it('refuses when no engine answers, and from Windows itself', () => {
+    expect(at('')).not.toEqual([]);
+    expect(at(docker, { platform: 'win32', kernel: '10.0.26300' })).not.toEqual([]);
+  });
+
+  it('names the distro to open', () => {
+    expect(at(docker).join(' ')).toContain('wsl -d Ubuntu-24.04');
+  });
+
+  it('allows Docker when asked, for the rollback', () => {
+    expect(at(docker, { allowDocker: true })).toEqual([]);
+  });
+
+  it('leaves a Linux host that is not WSL alone (the VM runs Docker)', () => {
+    expect(at(docker, { kernel: '6.8.0-1015-gcp' })).toEqual([]);
   });
 });

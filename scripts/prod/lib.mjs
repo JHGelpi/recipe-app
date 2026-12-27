@@ -12,6 +12,25 @@ export const PROD_PROFILES = ['backup', 'tunnel'];
  */
 export const DRILL_PROFILES = [];
 
+/** Commands that never talk to a container engine. */
+export const NO_ENGINE_COMMANDS = ['init', 'new-signing-key'];
+
+/**
+ * On the Windows PC, production's containers and data are in rootless Podman
+ * (ADR-0033). Another distro, or Windows itself, reaches Docker Desktop, where
+ * the old rollback volumes are: deploying there would serve old data. A Linux
+ * host that isn't WSL (the VM, ADR-0021) runs Docker Engine and is not checked.
+ */
+export function engineBlockers({ platform, kernel, components, allowDocker }) {
+  const pc = platform === 'win32' || /microsoft/i.test(kernel);
+  if (!pc || allowDocker || components.includes('Podman Engine')) return [];
+  return [
+    'Production on this PC runs on Podman in the WSL distro Ubuntu-24.04 (ADR-0033), ' +
+      "and this shell doesn't reach it. Open it with: wsl -d Ubuntu-24.04",
+    'To use Docker on purpose (the rollback in ADR-0033), set DISHKEPT_ALLOW_DOCKER=1.',
+  ];
+}
+
 export function composeArgs(project = PROJECT) {
   return [
     '-p',
