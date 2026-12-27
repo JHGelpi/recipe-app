@@ -78,7 +78,7 @@ C4Container
     Container(proxy, "Proxy", "Caddy", "Single entry point; serves the built web app; routes /auth, /api, /sync")
     Container(syncSvc, "Sync Service", "PowerSync service (self-hosted container)", "Streams household-scoped changes between Postgres and devices")
     Container(api, "API", "Node / TypeScript (Hono)", "Upload of local writes; import pipeline and AI calls (ADR-0012); photos; households, invites and friend links (ADR-0015); share links (ADR-0016); sign-up passes (ADR-0018)")
-    Container(auth, "Auth", "GoTrue (self-hosted container)", "Sign-in (email one-time code); issues JWTs with household_id and household_role claims")
+    Container(auth, "Auth", "GoTrue (self-hosted container)", "Sign-in (email one-time code); ends sessions after 7 days (ADR-0034); issues JWTs with household_id and household_role claims")
     ContainerDb(db, "Database", "PostgreSQL 17 with RLS", "System of record: households, users, recipes; also holds the sync service's storage database")
     Container(tunnel, "Tunnel", "cloudflared (production only)", "Dials out to Cloudflare; the public address reaches the proxy without open ports (ADR-0018)")
     Container(backup, "Backup", "pg_dump, age, rclone", "Nightly encrypted database and photo backups to Google Cloud Storage (ADR-0018)")

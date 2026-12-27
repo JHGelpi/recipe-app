@@ -4,6 +4,9 @@ What changed in each version of Dishkept, newest first. The app shows new entrie
 
 Each entry is a short list of changes people will notice, in everyday words. Leave out dependency updates, CI, infrastructure and security hardening. Bump the minor number for new features and the patch number for fixes only. After editing, run `pnpm release-notes` and commit both files.
 
+## 1.5.0 · 2026-12-27
+- Dishkept now asks you to sign in again once a week. Offline, it keeps working and asks when you're back online
+
 ## 1.4.0 · 2026-12-27
 - After you save a recipe imported from photos, a reminder that you can now delete the originals from your Photos app
 

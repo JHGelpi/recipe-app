@@ -24,6 +24,8 @@ export type ActionResult = { ok: true } | { ok: false; message: string };
 
 export type SessionValue = {
   state: SessionState;
+  /** FR-51: the server ended a sign-in this app had open, rather than the user. */
+  ended: boolean;
   requestCode(email: string): Promise<ActionResult>;
   verifyCode(email: string, code: string): Promise<ActionResult>;
   signOut(): Promise<void>;
@@ -38,6 +40,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>(() => provisionalSession(readSavedSession()));
   // Set while the user's own sign-out runs, so the bridge knows to wipe.
   const signingOut = useRef(false);
+  const wasSignedIn = useRef(false);
+  const [ended, setEnded] = useState(false);
+
+  useEffect(() => {
+    if (state.status === 'loading') return;
+    if (state.status === 'signedOut' && !state.byUser) {
+      // A first visit is signed out too, with nothing to have ended.
+      if (wasSignedIn.current) setEnded(true);
+      return;
+    }
+    wasSignedIn.current = state.status === 'signedIn';
+    setEnded(false);
+  }, [state]);
 
   useEffect(() => {
     void auth.getSession().then((result) => setState(resolveSession(result, readSavedSession())));
@@ -57,6 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionValue>(
     () => ({
       state,
+      ended,
       async requestCode(input) {
         const email = normalizeEmail(input);
         if (!email) return { ok: false, message: 'Enter a valid email address.' };
@@ -122,7 +138,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [state],
+    [state, ended],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

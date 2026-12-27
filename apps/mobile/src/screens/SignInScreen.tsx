@@ -10,7 +10,7 @@ import { Banner, Button, Card, Screen, Text, TextField } from '../ui';
 const MARK = require('../../assets/brand/mark.png');
 
 export function SignInScreen({ intro }: { intro?: string } = {}) {
-  const { requestCode, verifyCode } = useSession();
+  const { ended, requestCode, verifyCode } = useSession();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -48,6 +48,7 @@ export function SignInScreen({ intro }: { intro?: string } = {}) {
       </View>
       <Card title="Sign in">
         {intro ? <Text>{intro}</Text> : null}
+        {ended ? <Text>Please sign in again to keep syncing.</Text> : null}
         {pendingShare ? (
           <Text>Sign in or create an account to save {pendingShare.title}</Text>
         ) : null}

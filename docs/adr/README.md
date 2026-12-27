@@ -36,5 +36,6 @@ Lightweight ADRs ([Michael Nygard format](https://cognitect.com/blog/2011/11/15/
 | [0031](0031-settings-belong-to-the-person.md) | Units and Appearance belong to the person, in a per-person table | Accepted |
 | [0032](0032-release-notes-in-the-app.md) | Release notes in one file that sets the version, bundled into the app | Accepted |
 | [0033](0033-podman-on-the-pc.md) | Production on the PC runs on rootless Podman in its own WSL distro | Accepted |
+| [0034](0034-weekly-sign-in.md) | A sign-in lasts seven days | Accepted |
 
 Template: [`template.md`](template.md)
