@@ -29,6 +29,8 @@ test('when the server ends the session, unsynced recipes survive and upload afte
   await expireSavedSession(page);
   await page.reload();
   await expect(page.getByLabel('Email')).toBeVisible({ timeout: 30_000 });
+  // FR-51: says why the sign-in screen is back.
+  await expect(page.getByText('Please sign in again to keep syncing.')).toBeVisible();
 
   await context.unroute('**/api/upload');
   await signIn(page, email);

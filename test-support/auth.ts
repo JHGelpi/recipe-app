@@ -13,6 +13,7 @@ export const SEED = {
 export type Actor = {
   email: string;
   accessToken: string;
+  refreshToken: string;
   userId: string;
   householdId: string | null;
   role: string | null;
@@ -76,6 +77,7 @@ export async function signInFresh(email: string): Promise<Actor> {
   return {
     email,
     accessToken,
+    refreshToken: verified.data.session.refresh_token,
     userId: payload.sub,
     householdId: payload.household_id ?? null,
     role: payload.household_role ?? null,

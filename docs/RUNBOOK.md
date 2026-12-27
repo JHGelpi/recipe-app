@@ -148,6 +148,10 @@ Both emails are branded (FR-46), and the logo loads from `https://dishkept.gelte
 
 If the logo is missing, open its address in a browser. It should load without signing in.
 
+### Weekly sign-in
+
+Everyone signs in again 7 days after entering a code (ADR-0034, `GOTRUE_SESSIONS_TIMEBOX` in `docker-compose.yml`). The first deploy with it ends older sessions at their next renewal, so expect to sign in again. Data on each device is kept.
+
 ### Sign-in email limits
 
 GoTrue counts sign-in emails for the whole site, not per person (issue #61). If the budget runs out, nobody can get a code until the hour rolls over, and the app says "Could not send a code". Production sets these in `docker-compose.prod.yml`:

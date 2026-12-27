@@ -47,6 +47,10 @@ services:
       GOTRUE_JWT_KEYS: ${JWT_KEYS:-[]}
       # 10 minutes: bounds what a removed person's phone can still sync (ADR-0015).
       GOTRUE_JWT_EXP: 600
+      # FR-51 (ADR-0034): a sign-in ends 7 days after the code was entered,
+      # however much it is used. Counted from the session's start, so it also
+      # ends sessions that began before the setting did.
+      GOTRUE_SESSIONS_TIMEBOX: 168h
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_DISABLE_SIGNUP: 'false'
