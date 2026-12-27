@@ -1,6 +1,7 @@
 // The prod:* commands (production spec §2–§5). Never reads .env.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { release } from 'node:os';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import {
@@ -13,6 +14,8 @@ import {
   composeArgs,
   deployBlockers,
   deploySequence,
+  engineBlockers,
+  NO_ENGINE_COMMANDS,
   newestReleaseVersion,
   releaseNotesWarning,
   ENV_FILE,
@@ -440,6 +443,21 @@ try {
   if (blockers.length) fail(`Not here:\n- ${blockers.join('\n- ')}`);
   const run = commands[command];
   if (!run) fail(`Unknown command: ${command}. One of: ${Object.keys(commands).join(', ')}`);
+  if (!NO_ENGINE_COMMANDS.includes(command)) {
+    // Empty when no engine answers, which on the PC is also the wrong shell.
+    const engine = spawnSync(
+      'docker',
+      ['version', '--format', '{{range .Server.Components}}{{.Name}};{{end}}'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const wrongEngine = engineBlockers({
+      platform: process.platform,
+      kernel: release(),
+      components: engine.stdout ?? '',
+      allowDocker: process.env.DISHKEPT_ALLOW_DOCKER === '1',
+    });
+    if (wrongEngine.length) fail(`Not here:\n- ${wrongEngine.join('\n- ')}`);
+  }
   await run();
 } catch (error) {
   if (!(error instanceof Stop)) throw error;
