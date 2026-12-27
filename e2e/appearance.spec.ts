@@ -98,7 +98,7 @@ async function cssBg(page: Page) {
 
 async function openAppearance(page: Page) {
   await page.getByRole('link', { name: 'Household' }).click();
-  await expect(page.getByText('Appearance')).toBeVisible();
+  await expect(page.getByText('Appearance', { exact: true })).toBeVisible();
   await settled(page);
 }
 
