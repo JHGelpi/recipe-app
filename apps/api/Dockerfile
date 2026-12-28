@@ -1,4 +1,4 @@
-FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS build
+FROM node:22.24.0-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS build
 WORKDIR /repo
 RUN corepack enable
 # Manifests first, so the dependency layer is cached until they change.
@@ -13,7 +13,7 @@ COPY apps/api apps/api
 RUN pnpm --filter @recipe-app/api run build
 
 # One bundled file; no node_modules in the runtime image.
-FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+FROM node:22.24.0-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /repo/apps/api/dist/server.cjs ./server.cjs
