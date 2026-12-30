@@ -191,6 +191,24 @@ CI also runs `pnpm audit --prod --audit-level high` on every PR (ADR-0029), so a
 
 Actions are pinned to commit SHAs, and images to `tag@sha256:digest`. Dependabot's PRs update both the pin and the version beside it. When editing a pin by hand, take the digest from `docker buildx imagetools inspect <image:tag>`, and an action's SHA from its release tag.
 
+## Uptime alerts
+
+Google Cloud Monitoring requests `/api/health` (tunnel, proxy, API, database) and `/auth/health` (sign-in) every minute from three US regions, and emails when either fails in more than one region for 5 minutes, and again when it recovers (ADR-0035, `infra/tofu/monitoring.tf`). It does not see the sync service or the backups. `prod:stop`, a long reboot or a sleeping machine send an alert too.
+
+**Set up or change the address**, with the variables of `infra/README.md` step 2 exported:
+
+```sh
+export TF_VAR_alert_email=you@example.com
+cd infra/tofu
+tofu init -backend-config=bucket=$TF_VAR_project-dishkept-tofu-state
+tofu plan    # expect only additions: the monitoring API, two checks, one channel, one policy
+tofu apply
+```
+
+**Prove the email arrives** once: `corepack pnpm prod:stop` where production runs, wait for "Dishkept is down" (about 6 minutes, also check spam), then `corepack pnpm prod:start`.
+
+**When an alert comes:** `corepack pnpm prod:status`, then `corepack pnpm prod:logs`. If everything is up, open `https://dishkept.geltech.dev/api/health` from a phone on mobile data; if that works, look at the check's results in the console (Monitoring, Uptime checks): Cloudflare may be challenging Google's checkers.
+
 ## Restore
 
 **A restore replaces everything with that night's backup.** Changes made after it are lost, unless a phone still holds them unsynced; those upload afterwards.

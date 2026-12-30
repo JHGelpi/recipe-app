@@ -44,6 +44,7 @@ C4Context
   System_Ext(stores, "App Stores (later)", "Apple App Store / Google Play, for the native builds (ADR-0007)")
   System_Ext(cloudflare, "Cloudflare", "DNS for geltech.dev; the tunnel's public edge")
   System_Ext(gcs, "Google Cloud Storage", "Encrypted off-site backups")
+  System_Ext(monitor, "Google Cloud Monitoring", "Uptime checks; emails the owner when the site is down (ADR-0035)")
   System_Ext(github, "GitHub", "Issues: in-app ideas and problem reports (FR-45)")
   System_Ext(osShare, "Phone OS Share Sheet", "Messages, Mail, etc. for sending PDF/text")
 
@@ -58,6 +59,7 @@ C4Context
   Rel(dishkept, email, "Sign-in codes; backup alerts")
   Rel(dishkept, cloudflare, "Served through an outbound tunnel")
   Rel(dishkept, gcs, "Nightly encrypted backups")
+  Rel(monitor, dishkept, "Requests the health endpoints every minute")
   Rel(dishkept, github, "Files feedback as issues", "HTTPS")
   Rel(stores, admin, "Installs the native app (later); today the web app installs from the browser")
 ```
