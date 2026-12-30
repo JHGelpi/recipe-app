@@ -83,6 +83,17 @@ ansible-playbook site.yml -l pc -e force_deploy=true --ask-vault-pass   # deploy
 ansible-playbook site.yml -l vm -e tunnel=false --ask-vault-pass        # a VM that takes no traffic
 ```
 
+For the home server (`-l home`), name it first, and add `-K` for its sudo password:
+
+```sh
+export DISHKEPT_HOME_HOST=...         # its address or SSH name
+export DISHKEPT_HOME_USER=...         # your user there; it needs your SSH key
+ansible-playbook trial.yml -l home -K --ask-vault-pass   # no tunnel; ends with DRILL PASSED
+ansible-playbook site.yml -l home -K --ask-vault-pass
+```
+
+Don't run the trial on a host that already serves production.
+
 A second run with nothing new reports `changed=0`.
 
 **If a run fails partway** (for example, the Podman socket wasn't running), fix the cause and run it again with `-e force_deploy=true`. Nothing new in the checkout means the next plain run wouldn't redeploy.

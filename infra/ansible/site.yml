@@ -1,4 +1,4 @@
-# The whole setup for one host (infrastructure spec §4): ansible-playbook site.yml -l pc|vm
+# The whole setup for one host (infrastructure spec §4): ansible-playbook site.yml -l pc|vm|home
 # Its own play, with no facts gathered, so nothing is contacted before the check.
 - name: Check the run names one host
   hosts: all
@@ -8,7 +8,7 @@
     - name: Run against exactly one host (Review Focus 1)
       ansible.builtin.assert:
         that: ansible_play_hosts_all | length == 1
-        fail_msg: name one host with -l pc or -l vm
+        fail_msg: name one host with -l pc, -l vm or -l home
 
 - name: Set up and deploy Dishkept production
   hosts: all
@@ -18,9 +18,9 @@
       when: inventory_hostname == 'vm'
       tags: [swap]
     - role: docker
-      when: inventory_hostname == 'vm'
+      when: inventory_hostname in ['vm', 'home']
     - role: node
-      when: inventory_hostname == 'vm'
+      when: inventory_hostname in ['vm', 'home']
     - role: app
     - role: deploy
     - role: serve

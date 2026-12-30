@@ -1,22 +1,22 @@
 # The VM trial (infrastructure spec §6 step 8): deploy without the tunnel, then the
 # restore drill against the newest backup in the bucket.
 # Its own play, with no facts gathered, so the PC is never touched (final review 6).
-- name: Check the trial runs on the VM
+- name: Check the trial runs on the VM or the home server
   hosts: all
   gather_facts: false
   tasks:
-    - name: Only on the VM
+    - name: Never on the PC
       ansible.builtin.assert:
-        that: inventory_hostname == 'vm'
-        fail_msg: the trial runs on the VM only; use -l vm
+        that: inventory_hostname in ['vm', 'home']
+        fail_msg: the trial never runs on the PC; use -l vm or -l home
 
-- name: Set up the VM without the tunnel
+- name: Set up the host without the tunnel
   ansible.builtin.import_playbook: site.yml
   vars:
     tunnel: false
 
-- name: Run the restore drill on the VM
-  hosts: vm
+- name: Run the restore drill
+  hosts: vm:home
   gather_facts: false
   vars_prompt:
     - name: age_secret_key

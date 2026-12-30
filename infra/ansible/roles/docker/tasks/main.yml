@@ -4,9 +4,23 @@
     update_cache: true
   become: true
 
+# Mint has its own codename; Docker's repository knows only the Ubuntu release under it.
+- name: Find Docker's repository for this system
+  ansible.builtin.shell: |
+    . /etc/os-release
+    if [ -n "${UBUNTU_CODENAME:-}" ]; then
+      echo "ubuntu $UBUNTU_CODENAME"
+    else
+      echo "debian $VERSION_CODENAME"
+    fi
+  register: docker_repo
+  changed_when: false
+  # Read-only, so it runs in --check too.
+  check_mode: false
+
 - name: Add Docker's signing key
   ansible.builtin.get_url:
-    url: https://download.docker.com/linux/debian/gpg
+    url: https://download.docker.com/linux/{{ docker_repo.stdout.split()[0] }}/gpg
     dest: /etc/apt/keyrings/docker.asc
     mode: '0644'
   become: true
@@ -15,7 +29,7 @@
   ansible.builtin.apt_repository:
     repo: >-
       deb [signed-by=/etc/apt/keyrings/docker.asc]
-      https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable
+      https://download.docker.com/linux/{{ docker_repo.stdout.split()[0] }} {{ docker_repo.stdout.split()[1] }} stable
     filename: docker
   become: true
 

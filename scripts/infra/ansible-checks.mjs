@@ -148,7 +148,7 @@ const check = (name, ok, output) => {
   check(
     'trial.yml refuses the PC before any role runs',
     run.status !== 0 &&
-      run.stdout.includes('the trial runs on the VM only') &&
+      run.stdout.includes('the trial never runs on the PC') &&
       !run.stdout.includes('TASK [app :'),
     run.stdout + run.stderr,
   );
@@ -167,6 +167,20 @@ const check = (name, ok, output) => {
       },
     ).stdout;
   check('the VM gets a swap file', list('vm').includes('swap : '), list('vm'));
+  // The home server: roles skipped by host still list, so dry-run the two that must skip.
+  const home = spawnSync(
+    'ansible-playbook',
+    [
+      ...['site.yml', '-l', 'home', '--check', '--tags', 'swap', '-e', 'ansible_connection=local'],
+      ...dummies.flatMap((d) => ['-e', d]),
+    ],
+    { cwd: ansibleDir, env, encoding: 'utf8' },
+  );
+  check(
+    'the home server gets no swap file',
+    home.status === 0 && /home\s*:\s*ok=1\s+changed=0/.test(home.stdout),
+    home.stdout + home.stderr,
+  );
   // On the PC, a dry run of just the swap tasks must skip them all.
   const pc = spawnSync(
     'ansible-playbook',

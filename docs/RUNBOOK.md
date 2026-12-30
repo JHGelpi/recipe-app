@@ -289,3 +289,16 @@ The commands are in `infra/README.md` §2, §5 and §6.
 7. **Retire the PC copy** once the VM has served for a few days. In `~/dishkept` on the PC, run `docker compose -p dishkept down`, so a reboot can't start it again. From then on, every Ansible run uses `-l vm`.
 
 To try the move without changing anything live, run the trial in `infra/README.md` §6. It restores the newest backup on a VM with no tunnel, prints `DRILL PASSED`, and is then destroyed.
+
+## Moving to the home server
+
+A Linux Mint or Ubuntu machine on the home network can be the host instead of the PC. Set the address and user first, as in `infra/README.md` §5. Its Ansible runs need `-K`, for the server's sudo password.
+
+1. **Prove it, with no downtime:** `ansible-playbook trial.yml -l home -K --ask-vault-pass`. It builds the stack there without the tunnel, then restores the newest backup into a throwaway copy. Go on only after `DRILL PASSED`: that also proves the backup key you'll need in step 3.
+2. On the PC, in `~/dishkept`, run `corepack pnpm prod:backup-now`. Once it prints `backup ok`, run `corepack pnpm prod:stop`. **The site is down from here to the end of step 3.**
+3. On the server, in `~/dishkept`, put the key in a file (see [Restore](#restore)), then run `corepack pnpm prod:restore`. Check that the manifest's time is the backup from step 2 before typing `restore`. The restore ends by starting the tunnel too.
+4. `rm /tmp/age.key` on the server, then `ansible-playbook site.yml -l home -K -e force_deploy=true --ask-vault-pass`, which also starts the nightly backup.
+5. Check the site on a phone over mobile data, and `corepack pnpm prod:status` on the server.
+6. **From then on, never run Ansible with `-l pc`, or `prod:start` or `prod:deploy` on the PC.** A second copy on the same tunnel would split the traffic between two databases. Once the server has served for a few days, retire the PC copy as in step 7 above, and delete the "Dishkept Podman" scheduled task.
+
+**To go back** before step 6's cleanup: `corepack pnpm prod:stop` on the server, then `corepack pnpm prod:start` on the PC. Changes synced to the server since the move aren't on the PC; to keep them, run `prod:backup-now` on the server first and `prod:restore` on the PC.

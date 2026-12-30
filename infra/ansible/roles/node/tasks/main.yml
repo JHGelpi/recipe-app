@@ -11,6 +11,17 @@
     filename: nodesource
   become: true
 
+# Ubuntu's own nodejs package has no corepack; without this apt takes whichever is newer.
+- name: Prefer NodeSource's Node over the system's
+  ansible.builtin.copy:
+    content: |
+      Package: nodejs
+      Pin: origin deb.nodesource.com
+      Pin-Priority: 1001
+    dest: /etc/apt/preferences.d/nodesource
+    mode: '0644'
+  become: true
+
 - name: Install Node 22
   ansible.builtin.apt:
     name: nodejs

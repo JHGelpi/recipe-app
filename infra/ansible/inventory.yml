@@ -1,4 +1,4 @@
-# The two places production can run (infrastructure spec §4). A run names one: -l pc or -l vm.
+# The places production can run (infrastructure spec §4). A run names one: -l pc, -l vm or -l home.
 all:
   hosts:
     pc:
@@ -15,3 +15,9 @@ all:
         -o StrictHostKeyChecking=accept-new
       # The repo is private: the VM clones with a read-only token (plan, Global Constraints).
       repo_url: 'https://x-access-token:{{ vault_github_read_token }}@github.com/JHGelpi/recipe-app.git'
+    # A Linux Mint or Ubuntu machine on the home network, over SSH. Its sudo asks for a
+    # password: add -K. The address and user come from the environment: this repo is public.
+    home:
+      ansible_host: "{{ lookup('ansible.builtin.env', 'DISHKEPT_HOME_HOST') }}"
+      ansible_user: "{{ lookup('ansible.builtin.env', 'DISHKEPT_HOME_USER') }}"
+      repo_url: https://github.com/JHGelpi/recipe-app.git
