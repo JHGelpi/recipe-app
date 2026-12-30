@@ -17,7 +17,7 @@ Do these steps in order. Each ends with a **Check:**; don't go on until it holds
 
 ### 1. What you need first
 
-1. **A Cloudflare account and an API token:** in the Cloudflare dashboard, under My Profile, then API Tokens, create a token with **Zone: Edit**, **DNS: Edit** and **Cloudflare Tunnel: Edit** for your account. Note your account id (the dashboard's sidebar).
+1. **A Cloudflare account and an API token:** in the Cloudflare dashboard, under My Profile, then API Tokens, create a token with **Zone: Edit**, **DNS: Edit**, **Zone WAF: Edit**, **Cache Rules: Edit** and **Cloudflare Tunnel: Edit** for your account. Without the WAF and cache permissions, `tofu plan` fails on the two rulesets with "Authentication error (10000)". Note your account id (the dashboard's sidebar).
 2. **A Zoho app password:** at accounts.zoho.com, signed in as the sending mailbox, `noreply@geltech.dev`, go to **Security**, then **App Passwords**, then **Generate New Password**, named `Dishkept`. The SMTP settings are `smtp.zoho.com`, port `465` (SSL), and the login and From address are the same. Backup alerts go to your sign-in address (`OWNER_EMAIL`), not to the sender. Zoho's free plan doesn't include SMTP.
 3. **The Claude API key.**
 4. **A GitHub fine-grained token:** on this repo only, with **Contents: Read-only** set under Repository permissions (picking the repo alone isn't enough), valid for a year. The VM clones the private repo with it.
