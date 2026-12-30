@@ -32,6 +32,7 @@ export TF_VAR_project=...             # your GCP project id
 export TF_VAR_cloudflare_account_id=...
 export TF_VAR_backup_bucket=...       # e.g. dishkept-backups-<something>; globally unique
 export TF_VAR_owner_member=user:...   # your Google account, for SSH to the VM
+export TF_VAR_alert_email=...         # where uptime alerts go (RUNBOOK, Uptime alerts); not committed
 # Ansible on a Windows drive (/mnt/*) ignores ansible.cfg unless it's named:
 export ANSIBLE_CONFIG=$PWD/infra/ansible/ansible.cfg
 # For the VM only:

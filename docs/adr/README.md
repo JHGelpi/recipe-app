@@ -37,5 +37,6 @@ Lightweight ADRs ([Michael Nygard format](https://cognitect.com/blog/2011/11/15/
 | [0032](0032-release-notes-in-the-app.md) | Release notes in one file that sets the version, bundled into the app | Accepted |
 | [0033](0033-podman-on-the-pc.md) | Production on the PC runs on rootless Podman in its own WSL distro | Accepted |
 | [0034](0034-weekly-sign-in.md) | A sign-in lasts seven days | Accepted |
+| [0035](0035-outside-uptime-checks.md) | Uptime is checked from outside by Cloud Monitoring | Accepted |
 
 Template: [`template.md`](template.md)
