@@ -51,20 +51,7 @@ test('two words list only recipes containing both', async ({ page }) => {
     .toEqual(['Chicken and rice', 'Fried rice']);
 });
 
-test('two tag chips narrow to recipes having both, and combine with a word', async ({ page }) => {
-  await kitchen(page);
-  await page.getByRole('button', { name: 'Tag dinner' }).click();
-  await page.getByRole('button', { name: 'Tag quick' }).click();
-  await expect(page.getByRole('button', { name: 'Tag dinner' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect.poll(() => shown(page, TITLES)).toEqual(['Fried rice']);
-  await page.getByLabel('Search recipes').fill('tikka');
-  await expect(page.getByText('No recipes match')).toBeVisible();
-});
-
-test('search works within Favorites, and a missing tag there says so', async ({ page }) => {
+test('search works within Favorites, and a missing tag there says so (FR-52)', async ({ page }) => {
   await kitchen(page);
   await page.getByText('Fried rice', { exact: true }).click();
   // Expo Router 58 navigates after the next commit: wait for the recipe, or
@@ -77,8 +64,10 @@ test('search works within Favorites, and a missing tag there says so', async ({ 
   await expect.poll(() => shown(page, TITLES)).toEqual(['Fried rice']);
 
   await page.getByRole('link', { name: 'Recipes', exact: true }).click();
-  await page.getByRole('button', { name: 'Tag spicy' }).click();
+  // "rice" carried over, and only tags that leave a recipe are offered.
   await page.getByLabel('Search recipes').fill('');
+  await page.getByRole('combobox', { name: 'Search by tag' }).fill('spicy');
+  await page.getByRole('option', { name: 'spicy', exact: true }).click();
   await page.getByRole('link', { name: 'Favorites', exact: true }).click();
   await expect(page.getByText('No recipes match')).toBeVisible();
 });

@@ -1,4 +1,5 @@
-import { useDeferredValue, useState } from 'react';
+import { suggestTags } from '@recipe-app/domain';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { BuildFooter } from '../components/BuildFooter';
 import { HouseholdNoticeBanner } from '../components/HouseholdNoticeBanner';
@@ -9,10 +10,11 @@ import { RatingMeta } from '../components/Rating';
 import { durationLabel } from '../recipes/duration';
 import { useRecipeSearch } from '../recipes/hooks';
 import {
+  addTag,
   clearFilter,
+  removeTag,
   setFilter,
   setSort,
-  toggleTag,
   useListFilter,
   useListSort,
 } from '../recipes/listFilter';
@@ -20,9 +22,9 @@ import { isSearching, sortLabel } from '../recipes/listItems';
 import type { Claims } from '../session/claims';
 import { Thumb } from '../components/Thumb';
 import { colors, space } from '../theme';
-import { Button, Chip, ChipBar, Icon, IconButton, RowCard, Screen, Text, TextField } from '../ui';
+import { Button, Chip, Icon, IconButton, RowCard, Screen, TagSearch, Text, TextField } from '../ui';
 
-/** FR-15, FR-19, FR-20, FR-49: the household's recipes, or the user's favorites. */
+/** FR-15, FR-19, FR-20, FR-49, FR-52: the household's recipes, or the user's favorites. */
 export function RecipeListScreen({
   claims,
   favoritesOnly = false,
@@ -30,7 +32,7 @@ export function RecipeListScreen({
   claims: Claims;
   favoritesOnly?: boolean;
 }) {
-  const { query, selected } = useListFilter();
+  const { query, selected, tagText } = useListFilter();
   const sort = useListSort();
   const [sorting, setSorting] = useState(false);
   // Typing stays smooth even when the results take a moment to re-render.
@@ -46,7 +48,10 @@ export function RecipeListScreen({
   // From the query the results used, so clearing a no-match search never
   // flashes the empty-list text before the results catch up.
   const filtering = deferredQuery.trim() !== '' || selected.length > 0;
-  const chips = [...selected, ...tags.filter((tag) => !selected.includes(tag))];
+  const suggestions = useMemo(
+    () => suggestTags(items, selected, tagText),
+    [items, selected, tagText],
+  );
 
   return (
     <Screen scroll={false}>
@@ -79,19 +84,16 @@ export function RecipeListScreen({
           ) : null
         }
       />
-      {chips.length > 0 ? (
-        <ChipBar label="Tags">
-          {chips.map((tag) => (
-            <Chip
-              key={tag}
-              label={tag}
-              tone={selected.includes(tag) ? 'selected' : 'neutral'}
-              aria-label={`Tag ${tag}`}
-              aria-pressed={selected.includes(tag)}
-              onPress={() => toggleTag(tag)}
-            />
-          ))}
-        </ChipBar>
+      {tags.length > 0 || selected.length > 0 ? (
+        <TagSearch
+          label="Search by tag"
+          value={tagText}
+          onChangeText={(text) => setFilter({ tagText: text })}
+          selected={selected}
+          options={suggestions}
+          onSelect={addTag}
+          onRemove={removeTag}
+        />
       ) : null}
       <View
         style={{

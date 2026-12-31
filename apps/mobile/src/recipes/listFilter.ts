@@ -3,9 +3,10 @@ import { useSyncExternalStore } from 'react';
 
 // The list's search and tag filter, shared by Recipes and Favorites so that
 // switching tabs keeps it, as the one list with two tabs did.
-export type ListFilter = { query: string; selected: string[] };
+// `tagText` is what is typed in the tag search bar; it filters nothing (FR-52).
+export type ListFilter = { query: string; selected: string[]; tagText: string };
 
-let filter: ListFilter = { query: '', selected: [] };
+let filter: ListFilter = { query: '', selected: [], tagText: '' };
 const listeners = new Set<() => void>();
 
 export function getFilter(): ListFilter {
@@ -22,16 +23,18 @@ export function subscribeFilter(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function toggleTag(tag: string): void {
-  setFilter({
-    selected: filter.selected.includes(tag)
-      ? filter.selected.filter((t) => t !== tag)
-      : [...filter.selected, tag],
-  });
+/** Selects a tag from the tag search bar and empties its text, ready for the next. */
+export function addTag(tag: string): void {
+  const selected = filter.selected.includes(tag) ? filter.selected : [...filter.selected, tag];
+  setFilter({ selected, tagText: '' });
+}
+
+export function removeTag(tag: string): void {
+  setFilter({ selected: filter.selected.filter((t) => t !== tag) });
 }
 
 export function clearFilter(): void {
-  setFilter({ query: '', selected: [] });
+  setFilter({ query: '', selected: [], tagText: '' });
 }
 
 export function useListFilter(): ListFilter {

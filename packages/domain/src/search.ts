@@ -118,3 +118,27 @@ export function searchRecipes(
   );
   return matches.map((match) => match.entry.id);
 }
+
+/**
+ * FR-52: the tags to offer in the tag search bar, alphabetically. `recipes` are
+ * the current results (tab, search text and selected tags applied), so every
+ * tag offered leaves at least one of them. `typed` matches anywhere in a name,
+ * ignoring case and accents; empty offers them all.
+ */
+export function suggestTags(
+  recipes: readonly { tags: string[] }[],
+  selectedTags: string[],
+  typed: string,
+): string[] {
+  const selected = new Set(selectedTags);
+  const names = new Set<string>();
+  for (const recipe of recipes) {
+    for (const tag of recipe.tags) if (!selected.has(tag)) names.add(tag);
+  }
+  const needle = normalizeSearchText(typed);
+  return [...names]
+    .map((tag) => ({ tag, key: normalizeSearchText(tag) }))
+    .filter(({ key }) => key.includes(needle))
+    .sort((a, b) => compare(a.key, b.key) || compare(a.tag, b.tag))
+    .map(({ tag }) => tag);
+}

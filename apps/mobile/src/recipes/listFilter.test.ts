@@ -1,22 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  addTag,
   clearFilter,
   getFilter,
   getSort,
+  removeTag,
   setFilter,
   setSort,
   subscribeFilter,
-  toggleTag,
 } from './listFilter';
 
 beforeEach(() => clearFilter());
 
 it('keeps the query and tags between Recipes and Favorites', () => {
   setFilter({ query: 'rice' });
-  toggleTag('spicy');
-  expect(getFilter()).toEqual({ query: 'rice', selected: ['spicy'] });
-  toggleTag('spicy');
+  addTag('spicy');
+  expect(getFilter()).toEqual({ query: 'rice', selected: ['spicy'], tagText: '' });
+  removeTag('spicy');
   expect(getFilter().selected).toEqual([]);
+});
+
+it('empties the typed tag text on a choice, never selecting a tag twice (FR-52)', () => {
+  setFilter({ tagText: 'sp' });
+  addTag('spicy');
+  addTag('spicy');
+  expect(getFilter()).toEqual({ query: '', selected: ['spicy'], tagText: '' });
+  setFilter({ tagText: 'qu' });
+  clearFilter();
+  expect(getFilter()).toEqual({ query: '', selected: [], tagText: '' });
 });
 
 it('tells listeners, and clears on sign out', () => {
@@ -25,7 +36,7 @@ it('tells listeners, and clears on sign out', () => {
   setFilter({ query: 'x' });
   clearFilter();
   expect(listener).toHaveBeenCalledTimes(2);
-  expect(getFilter()).toEqual({ query: '', selected: [] });
+  expect(getFilter()).toEqual({ query: '', selected: [], tagText: '' });
   stop();
 });
 
