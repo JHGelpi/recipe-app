@@ -89,7 +89,9 @@ test('a shared recipe lets a new person sign up to save it (FR-27)', async ({ pa
   await visitor.goto(url);
   await visitor.getByRole('button', { name: 'Save to my recipes' }).click();
   await finishSignIn(visitor, freshEmail('gate-saver'));
-  await expect(visitor.getByRole('heading', { name: title })).toBeVisible();
+  // The new account gets its copy without a second press.
+  await expect(visitor.getByText('Saved to your recipes')).toBeVisible({ timeout: 30_000 });
+  await expect(visitor.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   await visitor.context().close();
 });
 

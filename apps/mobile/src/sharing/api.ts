@@ -15,6 +15,7 @@ async function call<T>(
   path: string,
   body: unknown,
   fallback: string,
+  offline = OFFLINE,
 ): Promise<Result<T>> {
   try {
     const response = await deps.fetch(`${deps.apiUrl}${path}`, {
@@ -30,7 +31,7 @@ async function call<T>(
       };
     return { ok: true, value: json as T };
   } catch {
-    return { ok: false, message: OFFLINE };
+    return { ok: false, message: offline };
   }
 }
 
@@ -54,6 +55,7 @@ export const saveShare = (code: string, deps: ApiDeps) =>
     `/shares/${code}/save`,
     undefined,
     "Couldn't save this recipe. Try again.",
+    "Couldn't save this recipe. Check your connection and try again.",
   );
 
 /**

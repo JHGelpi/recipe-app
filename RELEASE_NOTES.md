@@ -4,6 +4,9 @@ What changed in each version of Dishkept, newest first. The app shows new entrie
 
 Each entry is a short list of changes people will notice, in everyday words. Leave out dependency updates, CI, infrastructure and security hardening. Bump the minor number for new features and the patch number for fixes only. After editing, run `pnpm release-notes` and commit both files.
 
+## 1.7.0 · 2026-12-30
+- A recipe someone shares with you now asks "Want to keep this recipe?" at the top. If you need to sign in first, your copy is saved as soon as you do
+
 ## 1.6.0 · 2026-12-30
 - Find tags by typing part of their name in the new "Search by tag" bar on Recipes and Favorites. It replaces the row of tag buttons
 
