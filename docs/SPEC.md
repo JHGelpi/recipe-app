@@ -1,6 +1,6 @@
 # Product Specification
 
-> Status: **v1.0: Phases 1 and 2 built and in production** · Last updated: 2026-10-22
+> Status: **v1.0: Phases 1 and 2 built and in production** · Last updated: 2026-12-30
 > Source of truth for *what* we build. `ARCHITECTURE.md` covers *how*.
 
 ## 1. Vision
@@ -111,6 +111,7 @@ Priority: **M** = must for v1, **S** = should, **C** = could. Items marked *(pro
 | FR-19 | Search by title, ingredient, tag; combinable filters. Steps and notes are not searched yet | M |
 | FR-20 | Search works offline | M |
 | FR-49 | Sort Recipes and Favorites from a "Sort" menu: A–Z (default), Z–A, Highest rated, Lowest rated (ties: more ratings, then A–Z; unrated last), Recently added, Quickest (no time last). One choice for both tabs, back to A–Z each time the app opens; best match while there's search text; works offline *(built)* | S |
+| FR-52 | A "Search by tag" bar on Recipes and Favorites: typing part of a tag's name (anywhere in it, ignoring case and accents) lists matching tags, and each chosen one becomes a removable chip. Offers only tags that would leave at least one recipe; recipes must have every chosen tag. Extends FR-19 and FR-20; works offline *(built)* | S |
 
 ### Cooking
 | ID | Requirement | Pri |

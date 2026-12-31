@@ -144,7 +144,7 @@ C4Component
     Component(household, "Household", "Screen", "Members, roles, invites; follows membership changes (FR-3–6)")
     Component(importQ, "Import Queue", "imports table + kicker", "The synced imports table; the kicker asks the server to read waiting imports when online (FR-29, ADR-0012)")
     Component(repo, "Recipe Repository", "TypeScript over PowerSync", "CRUD on local DB; soft delete/trash; favorites (a heart) and your own rating (FR-17, FR-44); role checks for UI")
-    Component(search, "Search", "In-memory index over the local DB (ADR-0011)", "Title/ingredient/tag search + tag filters, offline (FR-19/20)")
+    Component(search, "Search", "In-memory index over the local DB (ADR-0011)", "Title/ingredient/tag search + tag search bar, offline (FR-19/20/52)")
     Component(cookEngine, "Cook Engine", "Pure TS (packages/domain)", "Scaling, unit conversion, step state (FR-21–23)")
     Component(shopping, "Shopping List", "Screen + shoppingLines", "Adds a recipe's ingredients at the viewed servings; merges lines; aisles (FR-31–35, ADR-0019)")
     Component(cookLog, "Cook Diary", "Screens + cook_logs", "I cooked this on a recipe and at the end of cook mode; entries with a day, notes and up to 8 photos; diary filtered by recipe; cook history on the recipe (FR-37–41)")

@@ -9,6 +9,7 @@ export { LinkedText } from './LinkedText';
 export { PillTabs } from './PillTabs';
 export { RowCard } from './RowCard';
 export { Screen } from './Screen';
+export { TagSearch } from './TagSearch';
 export { Text, type Tone } from './Text';
 export { TextField } from './TextField';
 export { buttonTokens, chipTokens, type ButtonVariant, type ChipTone } from './variants';

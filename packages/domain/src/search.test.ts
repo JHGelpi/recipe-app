@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndex, normalizeSearchText, searchRecipes, type SearchSource } from './search';
+import {
+  buildSearchIndex,
+  normalizeSearchText,
+  searchRecipes,
+  suggestTags,
+  type SearchSource,
+} from './search';
 
 const RECIPES: SearchSource[] = [
   {
@@ -191,5 +197,33 @@ describe('bug batch (spec §2)', () => {
       { id: 'a', title: 'x', ingredients: ['teacups milk'], tags: [] },
     ]);
     expect(searchRecipes(index, 'cups', [])).toEqual(['b', 'a']);
+  });
+});
+
+describe('tag suggestions (FR-52)', () => {
+  const recipes = [
+    { tags: ['dinner', 'quick'] },
+    { tags: ['Crème', 'dinner'] },
+    { tags: ['breakfast'] },
+  ];
+
+  it('offers every unselected tag once, alphabetically, ignoring case and accents', () => {
+    expect(suggestTags(recipes, [], '')).toEqual(['breakfast', 'Crème', 'dinner', 'quick']);
+    expect(suggestTags(recipes, ['dinner'], '')).toEqual(['breakfast', 'Crème', 'quick']);
+  });
+
+  it('matches the typed text anywhere in the name', () => {
+    expect(suggestTags(recipes, [], 'ick')).toEqual(['quick']);
+    expect(suggestTags(recipes, [], ' CREME ')).toEqual(['Crème']);
+    expect(suggestTags(recipes, [], 'zzz')).toEqual([]);
+  });
+
+  it('is well inside the budget over 2,000 recipes (NFR-6)', () => {
+    const many = Array.from({ length: 2000 }, (_, n) => ({
+      tags: [`tag${n % 300}`, 'dinner', `course${n % 7}`],
+    }));
+    const started = performance.now();
+    suggestTags(many, ['dinner'], 'ag1');
+    expect(performance.now() - started).toBeLessThan(100);
   });
 });
