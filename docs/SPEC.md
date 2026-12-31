@@ -126,7 +126,7 @@ Priority: **M** = must for v1, **S** = should, **C** = could. Items marked *(pro
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-26 | Share recipe as formatted PDF or plain text via OS share sheet *(built in sub-project 7)* | M |
-| FR-27 | Share import link; recipient saves a copy into own household (sign-up prompt if needed; one share link makes at most one new account, held for the first address to ask for 24 hours, while people with accounts can always use it) *(built in sub-project 7; one account per link in #62)* | M |
+| FR-27 | Share import link; recipient saves a copy into own household (the page asks "Want to keep this recipe?"; pressed signed out, the copy is saved once sign-in finishes, without a second press, and only after the duplicate check; sign-up prompt if needed; one share link makes at most one new account, held for the first address to ask for 24 hours, while people with accounts can always use it) *(built in sub-project 7; one account per link in #62)* | M |
 
 ### Offline & sync
 | ID | Requirement | Pri |

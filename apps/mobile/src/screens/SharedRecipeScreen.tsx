@@ -7,7 +7,7 @@ import {
   type ShareSnapshot,
 } from '@recipe-app/domain';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { config } from '../config';
 import { useNetworkOnline } from '../db/useNetworkOnline';
@@ -17,6 +17,7 @@ import { canWrite } from '../session/claims';
 import { useSession } from '../session/SessionProvider';
 import { readShare, saveShare, SHARE_MESSAGES } from '../sharing/api';
 import { setPendingShare, setSavedFlash, takePendingShare } from '../sharing/pending';
+import { syncedBy } from '../sharing/waitForSync';
 import { colors, radius, space } from '../theme';
 import { DuplicateWarning } from '../components/DuplicateWarning';
 import { NutritionCard } from '../components/NutritionCard';
@@ -24,6 +25,8 @@ import { Banner, Button, Card, LinkedText, Screen, Text } from '../ui';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro asset
 const MARK = require('../../assets/brand/mark.png');
+
+const NOT_SAVED = "This recipe wasn't saved. Press Save to my recipes to try again.";
 
 /** FR-27: a shared recipe, readable by anyone with the link. */
 export function SharedRecipeScreen({ code }: { code: string }) {
@@ -43,15 +46,37 @@ export function SharedRecipeScreen({ code }: { code: string }) {
   const [attempt, setAttempt] = useState(0);
   const signedIn = state.status === 'signedIn';
 
-  // Coming back from sign-in for this share: nothing more to do than show it.
-  // Taken even offline, so the list does not send the person back here.
+  // Save was pressed signed out, and the person is back signed in: save without
+  // a second press. The entry is taken at once, even offline (so the list does
+  // not send them back here), so a reload or going back never saves again.
+  const autoSave = useRef(false);
+  const taken = useRef(false);
   useEffect(() => {
-    takePendingShare();
-  }, [code]);
+    if (taken.current) return;
+    taken.current = true;
+    const pending = takePendingShare();
+    if (!signedIn || pending?.code !== code) return;
+    if (online) autoSave.current = true;
+    else setMessage(NOT_SAVED);
+  }, [code, signedIn, online]);
+
+  // Leaving the page stops a save still waiting for the first sync.
+  const leave = useRef(new AbortController());
+  useEffect(() => {
+    leave.current = new AbortController();
+    return () => leave.current.abort();
+  }, []);
 
   useEffect(() => {
+    // A save that could not start is left to the button, not run later.
+    const drop = () => {
+      if (!autoSave.current) return;
+      autoSave.current = false;
+      setMessage(NOT_SAVED);
+    };
     if (!online) {
       setStatus('offline');
+      drop();
       return;
     }
     let live = true;
@@ -67,6 +92,7 @@ export function SharedRecipeScreen({ code }: { code: string }) {
         setStatus(null);
       } else {
         setStatus(result.status);
+        drop();
       }
     })();
     return () => {
@@ -81,7 +107,14 @@ export function SharedRecipeScreen({ code }: { code: string }) {
     return () => clearTimeout(timer);
   }, [status, online]);
 
-  async function save(anyway = false) {
+  useEffect(() => {
+    if (!autoSave.current || !share || state.status !== 'signedIn') return;
+    autoSave.current = false;
+    if (!share.own) void save(false, true);
+    // `save` is this render's, with the share and claims just loaded.
+  }, [share, state.status]);
+
+  async function save(anyway = false, afterSignIn = false) {
     if (!share || saving) return;
     if (state.status !== 'signedIn') {
       setPendingShare({ code, title: share.snapshot.title });
@@ -93,6 +126,18 @@ export function SharedRecipeScreen({ code }: { code: string }) {
       return;
     }
     setSaving(true);
+    setMessage(null);
+    if (afterSignIn) {
+      // The household's recipes may still be arriving on this device.
+      const signal = leave.current.signal;
+      const synced = await syncedBy(db, signal);
+      if (signal.aborted) return;
+      if (!synced) {
+        setSaving(false);
+        setMessage(NOT_SAVED);
+        return;
+      }
+    }
     if (!anyway) {
       // This device holds the household's recipes and the snapshot; nothing new is fetched.
       const matches = await findLocalDuplicates(db, share.snapshot);
@@ -150,6 +195,38 @@ export function SharedRecipeScreen({ code }: { code: string }) {
           Shared from {householdPhrase(recipe.household_name, 'another Dishkept household')}
         </Text>
       </View>
+      {share.own ? (
+        <Banner>{SHARE_MESSAGES.own_household!}</Banner>
+      ) : (
+        <Card title="Want to keep this recipe?">
+          <Text>Save a copy to your own household&apos;s recipes.</Text>
+          <Button
+            full
+            label="Save to my recipes"
+            aria-disabled={saving}
+            disabled={saving}
+            onPress={() => void save()}
+          />
+          {/* Always mounted, so screen readers announce it. */}
+          <Text variant="small" tone="muted" aria-live="polite">
+            {saving ? 'Saving…' : ''}
+          </Text>
+          <DuplicateWarning matches={duplicates}>
+            <Button
+              variant="secondary"
+              label="Save anyway"
+              aria-disabled={saving}
+              onPress={() => void save(true)}
+            />
+            <Button variant="ghost" label="Cancel" onPress={() => setDuplicates([])} />
+          </DuplicateWarning>
+          {message ? (
+            <Banner tone="danger" role="alert">
+              {message}
+            </Banner>
+          ) : null}
+        </Card>
+      )}
       {share.hasPhoto ? (
         <Image
           source={{ uri: `${config.apiUrl}/shares/${encodeURIComponent(code)}/photo` }}
@@ -159,31 +236,6 @@ export function SharedRecipeScreen({ code }: { code: string }) {
         />
       ) : null}
       {times ? <Text tone="muted">{times}</Text> : null}
-      {share.own ? (
-        <Banner>{SHARE_MESSAGES.own_household!}</Banner>
-      ) : (
-        <Button
-          full
-          label="Save to my recipes"
-          aria-disabled={saving}
-          disabled={saving}
-          onPress={() => void save()}
-        />
-      )}
-      <DuplicateWarning matches={duplicates}>
-        <Button
-          variant="secondary"
-          label="Save anyway"
-          aria-disabled={saving}
-          onPress={() => void save(true)}
-        />
-        <Button variant="ghost" label="Cancel" onPress={() => setDuplicates([])} />
-      </DuplicateWarning>
-      {message ? (
-        <Banner tone="danger" role="alert">
-          {message}
-        </Banner>
-      ) : null}
       {recipe.ingredients.length > 0 ? (
         <Card title="Ingredients">
           {recipe.ingredients.map((item) => (
