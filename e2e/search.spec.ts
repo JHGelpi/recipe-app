@@ -64,9 +64,10 @@ test('search works within Favorites, and a missing tag there says so (FR-52)', a
   await expect.poll(() => shown(page, TITLES)).toEqual(['Fried rice']);
 
   await page.getByRole('link', { name: 'Recipes', exact: true }).click();
+  // "rice" carried over, and only tags that leave a recipe are offered.
+  await page.getByLabel('Search recipes').fill('');
   await page.getByRole('combobox', { name: 'Search by tag' }).fill('spicy');
   await page.getByRole('option', { name: 'spicy', exact: true }).click();
-  await page.getByLabel('Search recipes').fill('');
   await page.getByRole('link', { name: 'Favorites', exact: true }).click();
   await expect(page.getByText('No recipes match')).toBeVisible();
 });
