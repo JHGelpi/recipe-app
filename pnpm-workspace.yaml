@@ -10,6 +10,7 @@ allowBuilds:
 # Issue #69: advisories in Expo's build tooling, fixed within the same major.
 overrides:
   node-forge@<1.5.0: ^1.5.0
+  js-yaml@>=4 <4.3.3: ^4.3.3
   # Issue #145: fixed releases that the parents' ranges already allow.
   cross-spawn@>=7 <7.1.1: ^7.1.1
   ws@>=7 <7.5.14: ^7.5.14
