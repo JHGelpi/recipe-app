@@ -272,6 +272,7 @@ test('after sign-in on a new device, a duplicate is warned before anything is sa
   const first = await (await browser.newContext()).newPage();
   await signIn(first, saver);
   await createRecipe(first, { title });
+  await first.getByRole('link', { name: 'All recipes' }).click();
   await expect(first.getByText('Online · 0 unsynced')).toBeVisible({ timeout: 30_000 });
   await first.context().close();
 

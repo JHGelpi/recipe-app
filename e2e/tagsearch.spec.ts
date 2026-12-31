@@ -6,6 +6,8 @@ import { createRecipe, freshEmail, signIn, unique, type RecipeInput } from './he
 async function add(page: Page, input: RecipeInput): Promise<void> {
   await createRecipe(page, input);
   await page.getByRole('link', { name: 'All recipes' }).click();
+  // Wait for the list, or the next recipe is started on the screen being left.
+  await expect(page.getByRole('heading', { name: 'Recipes', level: 1 })).toBeVisible();
 }
 
 async function kitchen(page: Page): Promise<void> {
